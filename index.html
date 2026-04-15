@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>우리가정 자산 대시보드</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input, select { font-size: 16px !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    const STORAGE_KEY = 'family_asset_v6_tickers';
+
+    const CORRECT_TICKERS = {
+      "KODEX 200 타겟위클리커버드콜": "498400",
+      "KODEX 머니마켓액티브": "488770",
+      "PLUS 고배당주": "161510",
+      "KODEX S&P500": "379800", 
+      "TIGER 미국배당다우존스": "458730",
+      "한국부동산리츠": "476800", 
+      "하이일드액티브": "468380", 
+      "미국채혼합50": "490490", 
+      "KODEX 200": "069500",
+      "현대차2우B": "005387", 
+      "TIGER 200": "102110"
+    };
+
+    const INITIAL_PORTFOLIOS = {
+      병규: { principal: 70350000, accounts: { 토스: { holdings: { "KODEX 200 타겟위클리커버드콜": 1356, "KODEX 머니마켓액티브": 57 }, cash: 70000 }, 연금: { holdings: { "PLUS 고배당주": 364, "KODEX S&P500": 223, "TIGER 미국배당다우존스": 344, "한국부동산리츠": 937 }, cash: 0 }, ISA: { holdings: { "PLUS 고배당주": 509, "KODEX S&P500": 149, "TIGER 미국배당다우존스": 551, "하이일드액티브": 565, "한국부동산리츠": 940 }, cash: 0 }, IRP: { holdings: { "PLUS 고배당주": 110, "KODEX S&P500": 10, "TIGER 미국배당다우존스": 76, "미국채혼합50": 148 }, cash: 0 } } },
+      예진: { principal: 154710000, accounts: { 토스: { holdings: { "KODEX 200": 274, "KODEX 200 타겟위클리커버드콜": 1247, "PLUS 고배당주": 1035, "KODEX 머니마켓액티브": 574, "현대차2우B": 22, "TIGER 200": 25 }, cash: 1280000 }, 연금: { holdings: { "PLUS 고배당주": 298, "KODEX S&P500": 256, "TIGER 미국배당다우존스": 522, "한국부동산리츠": 676 }, cash: 0 }, ISA: { holdings: { "PLUS 고배당주": 650, "KODEX S&P500": 232, "TIGER 미국배당다우존스": 406, "하이일드액티브": 341, "한국부동산리츠": 800 }, cash: 1390000 }, IRP: { holdings: { "PLUS 고배당주": 69, "TIGER 미국배당다우존스": 160, "미국채혼합50": 157 }, cash: 0 } } },
+      엄마: { principal: 20000000, accounts: { 삼성: { holdings: { "PLUS 고배당주": 296, "KODEX 머니마켓액티브": 97, "KODEX 200 타겟위클리커버드콜": 458 }, cash: 0 } } },
+      아연: { principal: 1220000, accounts: { 토스: { holdings: { "TIGER 200": 20 }, cash: 0 } } }
+    };
+
+    const INITIAL_STOCK_LIST = [ "KODEX 200 타겟위클리커버드콜", "KODEX 머니마켓액티브", "PLUS 고배당주", "KODEX S&P500", "TIGER 미국배당다우존스", "한국부동산리츠", "하이일드액티브", "미국채혼합50", "KODEX 200", "현대차2우B", "TIGER 200" ];
+
+    const INITIAL_OTHER_ASSETS = [
+      { id: 'kospi', label: '코스피', type: 'index' }, { id: 'realEstate', label: '주거/기타', type: 'asset' }, { id: 'cash', label: '현금', type: 'asset' },
+      { id: 'savings', label: '적금', type: 'asset' }, { id: 'deposits', label: '예금', type: 'asset' }, { id: 'pension', label: '도민연금', type: 'asset' },
+      { id: 'umbrella', label: '노란우산', type: 'asset' }, { id: 'debt', label: '부채(대출)', type: 'debt' }
+    ];
+
+    const INITIAL_CATEGORIES = {
+      "KODEX 200 타겟위클리커버드콜": "배당주", "KODEX 머니마켓액티브": "현금", "PLUS 고배당주": "배당주", 
+      "KODEX S&P500": "지수주", "TIGER 미국배당다우존스": "배당주", "한국부동산리츠": "배당주", 
+      "하이일드액티브": "채권혼합", "미국채혼합50": "채권혼합", "KODEX 200": "지수주", "현대차2우B": "배당주", "TIGER 200": "지수주"
+    };
+
+    const INITIAL_CASH_FLOWS = [
+      { id: 'cf1', label: '주식투자 (병규)', type: 'stock', amount: 700000 },
+      { id: 'cf2', label: '주식투자 (아내)', type: 'stock', amount: 700000 },
+      { id: 'cf3', label: '적금 (아내)', type: 'safe', amount: 2500000 },
+      { id: 'cf4', label: '노란우산', type: 'safe', amount: 200000 },
+      { id: 'cf5', label: '도민연금 (병규)', type: 'safe', amount: 80000 },
+      { id: 'cf6', label: '도민연금 (아내)', type: 'safe', amount: 80000 }
+    ];
+
+    const CATEGORY_OPTIONS = ["미분류", "지수주", "배당주", "성장주", "채권혼합", "현금"];
+    const getToday = () => new Date().toLocaleDateString('sv');
+
+    function App() {
+      const [tab, setTab] = useState('dashboard');
+      const [loading, setLoading] = useState(true);
+      const [saveStatus, setSaveStatus] = useState('saved');
+      
+      const [global, setGlobal] = useState({ date: getToday(), kospi: 5500, realEstate: 500000000, cash: 5000000, savings: 10000000, deposits: 20000000, pension: 0, umbrella: 0, debt: 0 });
+      const [otherAssetsList, setOtherAssetsList] = useState(INITIAL_OTHER_ASSETS);
+      const [stockList, setStockList] = useState(INITIAL_STOCK_LIST);
+      const [prices, setPrices] = useState(Object.fromEntries(INITIAL_STOCK_LIST.map(s => [s, 0])));
+      const [tickers, setTickers] = useState(CORRECT_TICKERS); 
+      const [portfolios, setPortfolios] = useState(INITIAL_PORTFOLIOS);
+      const [history, setHistory] = useState([]);
+      const [dividends, setDividends] = useState([]);
+      const [stockCategories, setStockCategories] = useState(INITIAL_CATEGORIES);
+      
+      const [cashFlows, setCashFlows] = useState(INITIAL_CASH_FLOWS);
+      const [simConfig, setSimConfig] = useState({ stockGrowth: 5.0, divYield: 4.0, customNetWorth: '', customDiv: '' }); 
+
+      const [newMemberName, setNewMemberName] = useState('');
+      const [newStockName, setNewStockName] = useState('');
+      const [divInputMonth, setDivInputMonth] = useState(() => new Date().toISOString().slice(0, 7));
+      const [divInputAmount, setDivInputAmount] = useState('');
+
+      const [showAllHistory, setShowAllHistory] = useState(false);
+      const [isFetchingStocks, setIsFetchingStocks] = useState(false);
+
+      useEffect(() => {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          try {
+            const p = JSON.parse(saved);
+            if (p.global) setGlobal(prev => ({ ...prev, ...p.global, date: getToday() }));
+            if (p.otherAssetsList) setOtherAssetsList(p.otherAssetsList);
+            if (p.stockList) setStockList(p.stockList);
+            if (p.prices) setPrices(p.prices);
+            
+            if (p.tickers) setTickers({ ...p.tickers, ...CORRECT_TICKERS }); 
+            
+            if (p.portfolios) setPortfolios(p.portfolios);
+            if (p.history) setHistory(p.history || []);
+            if (p.dividends) setDividends(p.dividends || []);
+            if (p.stockCategories) setStockCategories(prev => ({ ...prev, ...p.stockCategories }));
+            if (p.cashFlows) setCashFlows(p.cashFlows);
+            if (p.simConfig) setSimConfig(prev => ({ ...prev, ...p.simConfig }));
+          } catch (e) { console.error(e); }
+        }
+        setLoading(false);
+      }, []);
+
+      useEffect(() => {
+        if (loading) return;
+        setSaveStatus('saving');
+        const tid = setTimeout(() => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ global, otherAssetsList, stockList, prices, tickers, portfolios, history, dividends, stockCategories, cashFlows, simConfig }));
+          setSaveStatus('saved');
+        }, 1000);
+        return () => clearTimeout(tid);
+      }, [global, otherAssetsList, stockList, prices, tickers, portfolios, history, dividends, stockCategories, cashFlows, simConfig, loading]);
+
+      const format = (v) => new Intl.NumberFormat('ko-KR').format(Math.round(v || 0));
+      const formatSmall = (v) => new Intl.NumberFormat('ko-KR', { notation: 'compact' }).format(v || 0);
+
+      const fetchKospi = async () => {
+        try {
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/^KS11')}&disableCache=true`;
+          const response = await fetch(proxyUrl);
+          const data = await response.json();
+          const yfData = JSON.parse(data.contents);
+          
+          if (yfData.chart && yfData.chart.result) {
+            const currentPrice = Math.round(yfData.chart.result[0].meta.regularMarketPrice);
+            setGlobal(prev => ({ ...prev, kospi: currentPrice }));
+            alert(`코스피 지수(${currentPrice}) 업데이트 완료`);
+          }
+        } catch (error) {
+          alert("코스피 지수를 불러오는 데 실패했습니다.");
+        }
+      };
+
+      // ✨ [궁극의 하이브리드 엔진] 야후 + 네이버 4중 교차 검색 & 병목 방지 딜레이 적용 ✨
+      const fetchAllStocks = async () => {
+        setIsFetchingStocks(true);
+        const symbolsToFetch = [];
+
+        stockList.forEach(name => {
+          let t = tickers[name];
+          if (t && t.trim() !== "") {
+            let naverCode = t.replace(/[^0-9]/g, '').slice(0, 6);
+            if(naverCode.length === 6) {
+              symbolsToFetch.push({ name, naverCode });
+            }
+          }
+        });
+
+        if (symbolsToFetch.length === 0) {
+          alert("입력된 종목번호가 없습니다. 6자리 숫자를 정확히 입력해주세요.");
+          setIsFetchingStocks(false);
+          return;
+        }
+
+        try {
+          const newPrices = { ...prices };
+          let updatedCount = 0;
+          let failedStocks = [];
+
+          for (const item of symbolsToFetch) {
+            let price = null;
+            let queryTicker = item.naverCode + '.KS';
+            if (item.naverCode === '005387') queryTicker = '053877.KS'; // 현대차 야후 전용 코드
+
+            // 1단계: 야후 차트 API (대형주/ETF 가장 안정적)
+            if (!price) {
+              try {
+                let yUrl1 = `https://query1.finance.yahoo.com/v8/finance/chart/${queryTicker}`;
+                let pUrl1 = `https://api.allorigins.win/get?url=${encodeURIComponent(yUrl1)}&disableCache=true`;
+                let res1 = await fetch(pUrl1);
+                if (res1.ok) {
+                  let data1 = await res1.json();
+                  let yf1 = data1.contents ? JSON.parse(data1.contents) : null;
+                  if (yf1 && yf1.chart && yf1.chart.result && yf1.chart.result[0].meta) {
+                    price = yf1.chart.result[0].meta.regularMarketPrice;
+                  }
+                }
+              } catch (e) {}
+            }
+
+            // 2단계: 야후 단일 호가 API
+            if (!price) {
+              try {
+                let yUrl2 = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${queryTicker}`;
+                let pUrl2 = `https://api.allorigins.win/get?url=${encodeURIComponent(yUrl2)}&disableCache=true`;
+                let res2 = await fetch(pUrl2);
+                if (res2.ok) {
+                  let data2 = await res2.json();
+                  let yf2 = data2.contents ? JSON.parse(data2.contents) : null;
+                  if (yf2 && yf2.quoteResponse && yf2.quoteResponse.result && yf2.quoteResponse.result[0]) {
+                    price = yf2.quoteResponse.result[0].regularMarketPrice;
+                  }
+                }
+              } catch (e) {}
+            }
+
+            // 3단계: 네이버 실시간 폴링 API (야후에 누락된 국내 ETF 전용)
+            if (!price) {
+              try {
+                let nUrl1 = `https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:${item.naverCode}`;
+                let pUrl3 = `https://api.allorigins.win/get?url=${encodeURIComponent(nUrl1)}&disableCache=true`;
+                let res3 = await fetch(pUrl3);
+                if (res3.ok) {
+                  let data3 = await res3.json();
+                  let nf1 = data3.contents ? JSON.parse(data3.contents) : null;
+                  if (nf1 && nf1.result && nf1.result.areas && nf1.result.areas[0] && nf1.result.areas[0].datas && nf1.result.areas[0].datas[0]) {
+                    price = nf1.result.areas[0].datas[0].nv;
+                  }
+                }
+              } catch (e) {}
+            }
+
+            // 4단계: 네이버 모바일 통합 API (최후의 보루)
+            if (!price) {
+              try {
+                let nUrl2 = `https://m.stock.naver.com/api/stock/${item.naverCode}/integration`;
+                let pUrl4 = `https://api.allorigins.win/get?url=${encodeURIComponent(nUrl2)}&disableCache=true`;
+                let res4 = await fetch(pUrl4);
+                if (res4.ok) {
+                  let data4 = await res4.json();
+                  let nf2 = data4.contents ? JSON.parse(data4.contents) : null;
+                  if (nf2 && nf2.dealInfo && nf2.dealInfo.price) {
+                    price = parseFloat(nf2.dealInfo.price.replace(/,/g, ''));
+                  }
+                }
+              } catch (e) {}
+            }
+
+            // [중요] 서버 과부하 및 차단 방지를 위해 0.25초 휴식
+            await new Promise(resolve => setTimeout(resolve, 250));
+
+            // 결과 취합
+            if (price) {
+              newPrices[item.name] = Math.round(price);
+              updatedCount++;
+            } else {
+              failedStocks.push(item.name);
+            }
+          }
+          
+          setPrices(newPrices);
+          
+          if (updatedCount === 0) {
+            alert("가져온 종목이 없습니다. 네트워크 상태를 확인해주세요.");
+          } else if (failedStocks.length > 0) {
+            alert(`총 ${updatedCount}개 업데이트 완료!\n\n⚠️ 아래 종목은 가져오지 못했습니다:\n${failedStocks.join(', ')}`);
+          } else {
+            alert(`🎉 하이브리드 엔진으로 총 ${updatedCount}개 전 종목 단가를 완벽하게 업데이트했습니다!`);
+          }
+
+        } catch (error) {
+          alert("업데이트 중 오류가 발생했습니다.");
+        } finally {
+          setIsFetchingStocks(false);
+        }
+      };
+
+      const moveStockUp = (index) => {
+        if (index === 0) return;
+        const newList = [...stockList];
+        [newList[index - 1], newList[index]] = [newList[index], newList[index - 1]];
+        setStockList(newList);
+      };
+
+      const moveStockDown = (index) => {
+        if (index === stockList.length - 1) return;
+        const newList = [...stockList];
+        [newList[index + 1], newList[index]] = [newList[index], newList[index + 1]];
+        setStockList(newList);
+      };
+
+      const stats = useMemo(() => {
+        let stockVal = 0, cashVal = 0, totalPrincipal = 0;
+        const pStats = {};
+
+        Object.entries(portfolios).forEach(([name, data]) => {
+          let pVal = 0;
+          Object.values(data.accounts).forEach(acc => {
+            cashVal += (acc.cash || 0);
+            pVal += (acc.cash || 0);
+            Object.entries(acc.holdings).forEach(([s, q]) => {
+              const v = q * (prices[s] || 0);
+              stockVal += v; pVal += v;
+            });
+          });
+          totalPrincipal += (data.principal || 0);
+          pStats[name] = { total: pVal, principal: data.principal || 0, profit: pVal - (data.principal || 0), yield: data.principal ? ((pVal - data.principal) / data.principal) * 100 : 0 };
+        });
+
+        let otherAssetTotal = 0; let totalDebt = 0;
+        otherAssetsList.forEach(item => {
+          const val = global[item.id] || 0;
+          if (item.type === 'asset') otherAssetTotal += val; else if (item.type === 'debt') totalDebt += val;
+        });
+
+        const totalAssets = otherAssetTotal + stockVal + cashVal;
+        return { totalAssets, netWorth: totalAssets - totalDebt, stockVal, cashVal, totalPrincipal, pStats };
+      }, [global, prices, portfolios, otherAssetsList]);
+
+      const pieData = useMemo(() => {
+        const map = {}; let total = 0;
+        Object.values(portfolios).forEach(m => Object.values(m.accounts).forEach(acc => Object.entries(acc.holdings).forEach(([s, q]) => {
+          const val = q * (prices[s] || 0); if(val > 0) { map[s] = (map[s] || 0) + val; total += val; }
+        })));
+        const sorted = Object.entries(map).sort((a,b) => b[1] - a[1]);
+        const colors = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#64748b', '#3b82f6', '#84cc16'];
+        let accPercent = 0;
+        const segments = sorted.map(([name, val], i) => {
+          const percent = (val / total) * 100; const start = accPercent; accPercent += percent; const color = colors[i % colors.length];
+          return { name, val, percent, color, gradientStr: `${color} ${start}% ${accPercent}%` };
+        });
+        return { total, segments, gradient: segments.length > 0 ? `conic-gradient(${segments.map(s => s.gradientStr).join(', ')})` : '' };
+      }, [portfolios, prices]);
+
+      const categoryPieData = useMemo(() => {
+        const map = { '지수주': 0, '배당주': 0, '성장주': 0, '채권혼합': 0, '현금': 0, '미분류': 0 }; let total = 0;
+        Object.values(portfolios).forEach(m => {
+          Object.values(m.accounts).forEach(acc => {
+            if (acc.cash > 0) { map['현금'] += acc.cash; total += acc.cash; }
+            Object.entries(acc.holdings).forEach(([s, q]) => {
+              const val = q * (prices[s] || 0);
+              if (val > 0) {
+                const cat = stockCategories[s] || '미분류';
+                if (map[cat] !== undefined) { map[cat] += val; } else { map['미분류'] += val; }
+                total += val;
+              }
+            });
+          });
+        });
+        const sorted = Object.entries(map).filter(([k, v]) => v > 0).sort((a,b) => b[1] - a[1]);
+        const catColors = { '지수주': '#3b82f6', '배당주': '#f59e0b', '성장주': '#10b981', '채권혼합': '#8b5cf6', '현금': '#94a3b8', '미분류': '#ef4444' };
+        let accPercent = 0;
+        const segments = sorted.map(([name, val]) => {
+          const percent = (val / total) * 100; const start = accPercent; accPercent += percent; const color = catColors[name] || '#ccc';
+          return { name, val, percent, color, gradientStr: `${color} ${start}% ${accPercent}%` };
+        });
+        return { total, segments, gradient: segments.length > 0 ? `conic-gradient(${segments.map(s => s.gradientStr).join(', ')})` : '' };
+      }, [portfolios, prices, stockCategories]);
+
+      const saveRecord = () => {
+        const todayStr = global.date || getToday();
+        const newRecord = { date: todayStr, netWorth: stats.netWorth, stockVal: stats.stockVal };
+        setHistory(prev => [...prev.filter(h => h.date !== todayStr), newRecord].sort((a,b) => a.date.localeCompare(b.date)));
+        alert(`${todayStr} 순자산 기록이 저장되었습니다.`);
+      };
+
+      const cashFlowStats = useMemo(() => {
+        let stockIn = 0, safeIn = 0;
+        cashFlows.forEach(cf => { if(cf.type === 'stock') stockIn += cf.amount; else safeIn += cf.amount; });
+        const total = stockIn + safeIn;
+        const stockPercent = total > 0 ? (stockIn / total) * 100 : 0;
+        return { stockIn, safeIn, total, stockPercent };
+      }, [cashFlows]);
+
+      const simData = useMemo(() => {
+        const d = []; 
+        let actualNetWorth = stats.netWorth;
+        if (simConfig.customNetWorth !== undefined && simConfig.customNetWorth !== '') actualNetWorth = Number(simConfig.customNetWorth);
+
+        let actualDiv = (stats.stockVal * (simConfig.divYield / 100)) / 12;
+        if (simConfig.customDiv !== undefined && simConfig.customDiv !== '') actualDiv = Number(simConfig.customDiv);
+
+        let stock = simConfig.divYield > 0 ? (actualDiv * 12) / (simConfig.divYield / 100) : stats.stockVal;
+        let nonStock = actualNetWorth - stock;
+        
+        for (let i = 0; i <= 10; i++) {
+          const monthlyDiv = (stock * (simConfig.divYield / 100)) / 12;
+          d.push({ year: i === 0 ? '현재' : `${i}년후`, netWorth: stock + nonStock, div: monthlyDiv });
+          
+          stock = (stock + (cashFlowStats.stockIn * 12)) * (1 + (simConfig.stockGrowth / 100));
+          nonStock += (cashFlowStats.safeIn * 12);
+        }
+        return d;
+      }, [stats.netWorth, stats.stockVal, cashFlowStats, simConfig]);
+
+      const handleAddCashFlow = () => {
+        const label = prompt("새로운 매월 저축/투자 항목의 이름을 입력하세요:");
+        if (!label || !label.trim()) return;
+        const typeStr = confirm(`[${label}]\n이 항목은 주식 등 '투자 자산'입니까?\n(확인=주식/투자, 취소=안전/예적금)`);
+        const id = 'cf_' + Date.now();
+        setCashFlows([...cashFlows, { id, label: label.trim(), type: typeStr ? 'stock' : 'safe', amount: 0 }]);
+      };
+      
+      const handleRemoveCashFlow = (id, label) => {
+        if (!confirm(`[${label}] 흐름을 삭제하시겠습니까?`)) return;
+        setCashFlows(cashFlows.filter(cf => cf.id !== id));
+      };
+
+      const handleUpdateCashFlow = (id, amountStr) => {
+        const amt = Number(amountStr.replace(/[^0-9]/g, ''));
+        setCashFlows(cashFlows.map(cf => cf.id === id ? { ...cf, amount: amt } : cf));
+      };
+
+      const addOtherAsset = () => {
+        const label = prompt("추가할 항목 이름을 입력하세요\n※ 이름에 '부채'나 '대출'이 들어가면 부채(-)로 자동 인식됩니다.");
+        if (!label || !label.trim()) return;
+        const cleanName = label.trim(); const id = 'custom_' + Date.now();
+        let type = 'asset'; if (cleanName.includes('부채') || cleanName.includes('대출')) type = 'debt'; else if (cleanName.includes('코스피') || cleanName.includes('나스닥') || cleanName.includes('지수')) type = 'index';
+        setOtherAssetsList([...otherAssetsList, { id, label: cleanName, type }]); setGlobal({ ...global, [id]: 0 });
+      };
+      const removeOtherAsset = (id, label) => {
+        if (!confirm(`[${label}] 항목을 삭제하시겠습니까?`)) return;
+        setOtherAssetsList(otherAssetsList.filter(a => a.id !== id)); const nextGlobal = { ...global }; delete nextGlobal[id]; setGlobal(nextGlobal);
+      };
+      const addStockList = () => {
+        if(!newStockName.trim() || stockList.includes(newStockName)) return;
+        setStockList([...stockList, newStockName]); setPrices({...prices, [newStockName]: 0}); setNewStockName('');
+      };
+      const removeStockList = (target) => {
+        if(!confirm(`[${target}]을(를) 삭제하시겠습니까?`)) return;
+        setStockList(stockList.filter(s => s !== target)); const nextPrices = {...prices}; delete nextPrices[target]; setPrices(nextPrices);
+        const nextTickers = {...tickers}; delete nextTickers[target]; setTickers(nextTickers);
+      };
+      const addMember = () => {
+        if(!newMemberName.trim() || portfolios[newMemberName]) return;
+        setPortfolios({...portfolios, [newMemberName]: { principal: 0, accounts: { "기본": { holdings: {}, cash: 0 } } }}); setNewMemberName('');
+      };
+      const removeMember = (name) => {
+        if(!confirm(`[${name}] 구성원과 데이터를 모두 삭제하시겠습니까?`)) return;
+        const next = {...portfolios}; delete next[name]; setPortfolios(next);
+      };
+      const addAccount = (name) => {
+        const accName = prompt("추가할 계좌 이름을 입력하세요:");
+        if (!accName || !accName.trim()) return; if (portfolios[name].accounts[accName.trim()]) { alert("이미 존재하는 계좌 이름입니다."); return; }
+        const next = JSON.parse(JSON.stringify(portfolios)); next[name].accounts[accName.trim()] = { holdings: {}, cash: 0 }; setPortfolios(next);
+      };
+      const renameAccount = (name, oldAcc) => {
+        const newAcc = prompt(`[${oldAcc}] 계좌의 새 이름을 입력하세요:`, oldAcc);
+        if (!newAcc || !newAcc.trim() || newAcc.trim() === oldAcc) return; if (portfolios[name].accounts[newAcc.trim()]) { alert("이미 존재하는 계좌 이름입니다."); return; }
+        const next = JSON.parse(JSON.stringify(portfolios)); next[name].accounts[newAcc.trim()] = next[name].accounts[oldAcc]; delete next[name].accounts[oldAcc]; setPortfolios(next);
+      };
+      const removeAccount = (name, acc) => {
+        if(!confirm(`[${acc}] 계좌를 삭제하시겠습니까?`)) return;
+        const next = JSON.parse(JSON.stringify(portfolios)); delete next[name].accounts[acc]; setPortfolios(next);
+      };
+      const addHolding = (name, acc, stockName) => {
+        if(!stockName) return; const next = JSON.parse(JSON.stringify(portfolios)); next[name].accounts[acc].holdings[stockName] = 0; setPortfolios(next);
+      };
+      const removeHolding = (name, acc, stockName) => {
+        if(!confirm(`[${stockName}] 항목을 삭제하시겠습니까?`)) return;
+        const next = JSON.parse(JSON.stringify(portfolios)); delete next[name].accounts[acc].holdings[stockName]; setPortfolios(next);
+      };
+      const handleSaveDividend = () => {
+        if (!divInputMonth || !divInputAmount) return; const amt = Number(divInputAmount.replace(/[^0-9]/g, ''));
+        setDividends(prev => { const next = prev.filter(d => d.month !== divInputMonth).concat({ month: divInputMonth, amount: amt }); return next.sort((a,b) => a.month.localeCompare(b.month)); });
+        setDivInputAmount(''); alert(`${divInputMonth} 배당금이 저장되었습니다.`);
+      };
+
+      const historyAsc = [...history].sort((a, b) => a.date.localeCompare(b.date));
+      const historyDesc = historyAsc.map((h, i) => {
+        const prev = i > 0 ? historyAsc[i-1].netWorth : h.netWorth;
+        return { ...h, diff: h.netWorth - prev };
+      }).reverse();
+
+      let graphPoints = "";
+      if (historyAsc.length > 1) {
+        const minNetWorth = Math.min(...historyAsc.map(h => h.netWorth));
+        const maxNetWorth = Math.max(...historyAsc.map(h => h.netWorth));
+        const range = maxNetWorth - minNetWorth || 1; 
+        graphPoints = historyAsc.map((h, i) => {
+          const x = (i / (historyAsc.length - 1)) * 100;
+          const y = 100 - (((h.netWorth - minNetWorth) / range) * 80 + 10);
+          return `${x},${y}`;
+        }).join(' ');
+      }
+
+      if (loading) return <div className="p-10 text-center font-bold">로딩 중...</div>;
+
+      return (
+        <div className="max-w-4xl mx-auto p-4 pb-24">
+          <header className="mb-6 flex flex-col gap-3">
+            <input type="date" value={global.date} onChange={e => setGlobal({...global, date: e.target.value})} className="w-40 border p-2 rounded-xl font-bold shadow-sm" />
+            <div className="flex justify-between items-center">
+              <h1 className="text-2xl font-black text-slate-900">📊 가정 자산 보고서</h1>
+              <span className="text-xs font-bold bg-white px-3 py-1.5 rounded-full border shadow-sm">
+                {saveStatus === 'saved' ? '✅ 저장완료' : '⏳ 저장중...'}
+              </span>
+            </div>
+            <button onClick={saveRecord} className="w-full bg-indigo-600 active:bg-indigo-800 text-white py-4 rounded-2xl font-black shadow-lg transition-all">
+              📅 오늘 자산 현황 기록하기
+            </button>
+          </header>
+
+          <nav className="flex gap-2 mb-8 overflow-x-auto no-scrollbar pb-1">
+            {[['dashboard', '대시보드'], ['inputs', '단가입력'], ['portfolio', '수량/원금'], ['history', '변화/예상']].map(([id, label]) => (
+              <button key={id} onClick={() => setTab(id)} className={`px-5 py-2.5 rounded-2xl font-bold border whitespace-nowrap transition-all ${tab === id ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-500 hover:bg-slate-100'}`}>{label}</button>
+            ))}
+          </nav>
+
+          {tab === 'dashboard' && (
+            <div className="space-y-4">
+              <div className="bg-indigo-600 p-8 rounded-[2rem] text-white shadow-2xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+                <p className="text-indigo-100 text-sm font-bold mb-2">가족 합산 순자산</p>
+                <h2 className="text-4xl font-black">{format(stats.netWorth)}원</h2>
+                <div className="mt-6 pt-6 border-t border-indigo-400/50 flex justify-between text-sm font-bold">
+                  <span>총자산: {formatSmall(stats.totalAssets)}</span>
+                  <span className="text-indigo-200">총부채: {formatSmall(otherAssetsList.filter(a => a.type === 'debt').reduce((acc, item) => acc + (global[item.id] || 0), 0))}</span>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white p-5 rounded-3xl border shadow-sm text-center">
+                  <p className="text-slate-400 text-xs font-bold mb-2">주식+예수금 합계</p>
+                  <p className="text-xl font-black text-slate-800">{formatSmall(stats.stockVal + stats.cashVal)}원</p>
+                </div>
+                <div className="bg-white p-5 rounded-3xl border shadow-sm text-center">
+                  <p className="text-slate-400 text-xs font-bold mb-2">가족 총 수익률</p>
+                  <p className={`text-xl font-black ${stats.stockVal+stats.cashVal >= stats.totalPrincipal ? 'text-red-500' : 'text-blue-500'}`}>
+                    {stats.totalPrincipal ? (((stats.stockVal+stats.cashVal-stats.totalPrincipal)/stats.totalPrincipal)*100).toFixed(2) : 0}%
+                  </p>
+                </div>
+              </div>
+
+              {pieData.segments.length > 0 && (
+                <div className="bg-white p-6 rounded-[1.5rem] border shadow-sm mt-4">
+                  <h3 className="font-black text-slate-800 mb-6 ml-1 text-lg">🍩 종목 포트폴리오 비율</h3>
+                  <div className="flex flex-col md:flex-row items-center gap-8">
+                    <div className="w-36 h-36 rounded-full shadow-inner border-4 border-slate-50 flex-shrink-0" style={{ background: pieData.gradient }}></div>
+                    <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4 text-sm">
+                      {pieData.segments.map(s => (
+                        <div key={s.name} className="flex items-center gap-2">
+                          <span className="w-3 h-3 rounded-full shadow-sm flex-shrink-0" style={{ backgroundColor: s.color }}></span>
+                          <span className="font-bold text-slate-600 truncate flex-1 text-xs">{s.name}</span>
+                          <span className="font-black text-slate-800 text-xs">{s.percent.toFixed(1)}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {categoryPieData.segments.length > 0 && (
+                <div className="bg-slate-800 p-6 rounded-[1.5rem] border shadow-sm mt-4 text-white relative overflow-hidden">
+                  <h3 className="font-black mb-6 ml-1 text-lg">🎯 투자 성향 (섹터) 비율</h3>
+                  <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div className="w-36 h-36 rounded-full shadow-2xl border-4 border-slate-700 flex-shrink-0" style={{ background: categoryPieData.gradient }}></div>
+                    <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-4 text-sm">
+                      {categoryPieData.segments.map(s => (
+                        <div key={s.name} className="flex items-center gap-3">
+                          <span className="w-4 h-4 rounded-full shadow-md flex-shrink-0" style={{ backgroundColor: s.color }}></span>
+                          <span className="font-bold text-slate-300 flex-1">{s.name}</span>
+                          <span className="font-black text-white">{s.percent.toFixed(1)}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-3 pt-4">
+                <h3 className="font-black text-slate-800 ml-1 text-lg">👨‍👩‍👧‍👦 구성원별 요약</h3>
+                {Object.entries(stats.pStats).map(([name, d]) => (
+                  <div key={name} className="bg-white p-5 rounded-[1.5rem] border shadow-sm flex justify-between items-center">
+                    <span className="font-black text-slate-700 bg-slate-100 px-4 py-2 rounded-xl text-sm">{name}</span>
+                    <div className="text-right">
+                      <p className="font-black text-slate-900">{format(d.total)}원</p>
+                      <p className={`text-xs font-bold mt-1 ${d.profit >= 0 ? 'text-red-500' : 'text-blue-500'}`}>{d.yield.toFixed(1)}% ({formatSmall(d.profit)}원)</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'inputs' && (
+             <div className="space-y-8">
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <div className="flex justify-between items-center mb-5">
+                  <h3 className="font-black text-lg text-slate-800">💰 지수 및 기타자산</h3>
+                  <button onClick={addOtherAsset} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg font-bold">➕ 항목 추가</button>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+                  {otherAssetsList.map(item => (
+                    <div key={item.id}>
+                      <div className="flex justify-between items-center mb-1.5 ml-1">
+                        <div className="flex items-center gap-2">
+                          <label className={`text-xs font-bold ${item.type === 'debt' ? 'text-red-400' : item.type === 'index' ? 'text-slate-400' : 'text-blue-500'}`}>{item.label}</label>
+                          {item.id === 'kospi' && (
+                            <button onClick={fetchKospi} className="text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-lg border border-indigo-100 font-bold hover:bg-indigo-100 transition-colors">
+                              단가업데이트
+                            </button>
+                          )}
+                        </div>
+                        <button onClick={() => removeOtherAsset(item.id, item.label)} className="text-slate-300 hover:text-red-500 text-xs px-1 font-bold">✕</button>
+                      </div>
+                      <input type="text" value={global[item.id] ? format(global[item.id]) : ''} onChange={e => setGlobal({...global, [item.id]: Number(e.target.value.replace(/[^0-9]/g,''))})} className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-right font-black text-slate-700" placeholder="0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <div className="flex justify-between items-center mb-5">
+                  <h3 className="font-black text-lg text-slate-800">📈 개별 종목 단가 관리</h3>
+                  <button 
+                    onClick={fetchAllStocks} 
+                    disabled={isFetchingStocks}
+                    className={`text-[11px] px-3 py-2 rounded-lg font-bold shadow-sm transition-all ${isFetchingStocks ? 'bg-indigo-300 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                  >
+                    {isFetchingStocks ? '⏳ 안전하게 차례대로 검색 중...' : '🔄 전체 자동 업데이트'}
+                  </button>
+                </div>
+                
+                <div className="flex gap-2 mb-6">
+                  <input type="text" value={newStockName} onChange={e => setNewStockName(e.target.value)} placeholder="새 종목명" className="flex-1 bg-slate-50 border border-slate-200 p-3 rounded-xl font-bold text-slate-700 text-sm" />
+                  <button onClick={addStockList} className="bg-slate-800 text-white px-4 rounded-xl font-bold">추가</button>
+                </div>
+
+                <div className="space-y-4 mt-2">
+                  {stockList.map((s, index) => (
+                    <div key={s} className="bg-slate-50 border border-slate-200 p-3 rounded-2xl flex flex-col gap-3 relative">
+                      <div className="flex justify-between items-center gap-2">
+                        <div className="flex items-center">
+                          <button onClick={() => moveStockUp(index)} className="text-slate-400 hover:text-indigo-600 font-black px-1.5 py-1 text-sm bg-white border border-slate-200 rounded-l-md" title="위로">▲</button>
+                          <button onClick={() => moveStockDown(index)} className="text-slate-400 hover:text-indigo-600 font-black px-1.5 py-1 text-sm bg-white border border-slate-200 rounded-r-md border-l-0" title="아래로">▼</button>
+                          <button onClick={() => removeStockList(s)} className="text-red-400 hover:text-red-600 font-black px-2 ml-1 text-sm">✕</button>
+                        </div>
+                        <label className="text-xs font-bold text-slate-700 truncate flex-1 ml-1">{s}</label>
+                        <input 
+                          type="text" 
+                          value={prices[s] ? format(prices[s]) : ''} 
+                          onChange={e => setPrices({...prices, [s]: Number(e.target.value.replace(/[^0-9]/g,''))})} 
+                          className="w-1/3 bg-white border border-slate-200 p-2 rounded-xl text-right font-black text-slate-800 text-sm shadow-inner" 
+                          placeholder="단가(원)" 
+                        />
+                      </div>
+                      
+                      <div className="flex justify-end items-center gap-2 pl-[5.5rem]">
+                        <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap">종목번호:</span>
+                        <input 
+                          type="text" 
+                          value={tickers[s] || ''} 
+                          onChange={e => setTickers({...tickers, [s]: e.target.value.toUpperCase()})} 
+                          className="flex-1 bg-white border border-slate-200 px-2 py-1.5 rounded-lg text-left font-bold text-slate-500 text-xs shadow-inner focus:outline-indigo-500" 
+                          placeholder="숫자 6자리 입력 (예: 069500)" 
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+              </div>
+            </div>
+          )}
+
+          {tab === 'portfolio' && (
+             <div className="space-y-6">
+              <div className="bg-white p-4 rounded-2xl border shadow-sm flex gap-2">
+                <input type="text" value={newMemberName} onChange={e => setNewMemberName(e.target.value)} placeholder="새 구성원 이름" className="flex-1 bg-slate-50 border border-slate-200 p-3 rounded-xl font-bold text-slate-700 text-sm" />
+                <button onClick={addMember} className="bg-indigo-600 text-white px-5 rounded-xl font-bold">멤버 추가</button>
+              </div>
+              {Object.entries(portfolios).map(([name, p]) => (
+                <div key={name} className="bg-white rounded-[2rem] border shadow-sm overflow-hidden">
+                  <div className="bg-slate-800 p-5 flex justify-between items-center">
+                    <span className="font-black text-white">{name}의 자산 관리</span>
+                    <div className="flex gap-2">
+                      <button onClick={() => addAccount(name)} className="text-[11px] bg-slate-600 text-white px-3 py-1.5 rounded-lg font-bold">➕ 계좌추가</button>
+                      <button onClick={() => removeMember(name)} className="text-[11px] bg-red-500 text-white px-3 py-1.5 rounded-lg font-bold">삭제</button>
+                    </div>
+                  </div>
+                  <div className="p-6 space-y-8">
+                    <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100">
+                      <label className="block text-xs font-black text-emerald-700 mb-2 uppercase tracking-wider">현재 총 투자 원금 (수정 가능)</label>
+                      <div className="flex items-center gap-2">
+                        <input type="text" value={p.principal ? format(p.principal) : ''} onChange={e => {
+                          const next = JSON.parse(JSON.stringify(portfolios)); next[name].principal = Number(e.target.value.replace(/[^0-9]/g,'')); setPortfolios(next);
+                        }} className="w-full bg-white border-2 border-emerald-200 p-3 rounded-xl text-right font-black text-emerald-700 text-lg shadow-inner" placeholder="0" />
+                        <span className="font-bold text-emerald-700">원</span>
+                      </div>
+                    </div>
+                    {Object.entries(p.accounts).map(([acc, d]) => (
+                      <div key={acc} className="space-y-4">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-1">
+                            <h4 onClick={() => renameAccount(name, acc)} className="text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg inline-block cursor-pointer active:bg-indigo-100">[{acc} 계좌] ✏️</h4>
+                            <button onClick={() => removeAccount(name, acc)} className="text-slate-300 hover:text-red-500 font-bold px-2 text-xs">🗑️</button>
+                          </div>
+                          <select onChange={(e) => { addHolding(name, acc, e.target.value); e.target.value = ""; }} className="text-xs font-bold bg-slate-100 text-slate-600 border px-2 py-1.5 rounded-lg outline-none">
+                            <option value="">➕ 종목 추가</option>
+                            {stockList.filter(s => Object.keys(d.holdings).indexOf(s) === -1).map(s => <option key={s} value={s}>{s}</option>)}
+                          </select>
+                        </div>
+                        <div className="grid gap-3">
+                          {Object.entries(d.holdings).map(([s, q]) => (
+                            <div key={s} className="flex justify-between items-center gap-2">
+                              <button onClick={() => removeHolding(name, acc, s)} className="text-slate-300 hover:text-red-500 font-bold px-1">🗑️</button>
+                              <span className="text-[11px] font-bold text-slate-500 truncate flex-1">{s}</span>
+                              <select value={stockCategories[s] || '미분류'} onChange={(e) => setStockCategories({...stockCategories, [s]: e.target.value})} className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-2 rounded-lg outline-none">
+                                {CATEGORY_OPTIONS.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                              </select>
+                              <input type="text" value={q ? format(q) : ''} onChange={e => {
+                                const next = JSON.parse(JSON.stringify(portfolios)); next[name].accounts[acc].holdings[s] = Number(e.target.value.replace(/[^0-9]/g,'')); setPortfolios(next);
+                              }} className="w-1/3 border border-slate-200 p-2.5 rounded-xl text-right font-black text-slate-700 text-sm" placeholder="수량" />
+                            </div>
+                          ))}
+                          {d.cash !== undefined && (
+                            <div className="flex justify-between items-center gap-3 border-t pt-3 mt-1">
+                              <span className="text-xs font-black text-blue-600 ml-6 flex-1">계좌 내 예수금 (현금 분류)</span>
+                              <input type="text" value={d.cash ? format(d.cash) : ''} onChange={e => {
+                                const next = JSON.parse(JSON.stringify(portfolios)); next[name].accounts[acc].cash = Number(e.target.value.replace(/[^0-9]/g,'')); setPortfolios(next);
+                              }} className="w-1/3 border-2 border-blue-100 bg-blue-50 p-2.5 rounded-xl text-right font-black text-blue-600 text-sm" placeholder="0" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'history' && (
+            <div className="space-y-6">
+              
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="font-black text-lg text-slate-800">💳 매월 저축/투자 계획</h3>
+                  <button onClick={handleAddCashFlow} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg font-bold">➕ 흐름 추가</button>
+                </div>
+
+                <div className="mb-6">
+                  <div className="flex justify-between text-xs font-bold mb-2">
+                    <span className="text-blue-600">주식/투자 {formatSmall(cashFlowStats.stockIn)}원 ({cashFlowStats.stockPercent.toFixed(0)}%)</span>
+                    <span className="text-emerald-600">안전/저축 {formatSmall(cashFlowStats.safeIn)}원 ({(100 - cashFlowStats.stockPercent).toFixed(0)}%)</span>
+                  </div>
+                  <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-blue-500 h-full transition-all" style={{ width: `${cashFlowStats.stockPercent}%` }}></div>
+                    <div className="bg-emerald-400 h-full transition-all" style={{ width: `${100 - cashFlowStats.stockPercent}%` }}></div>
+                  </div>
+                  <p className="text-center text-sm font-black text-slate-800 mt-3">매월 총 투입액: {format(cashFlowStats.total)}원</p>
+                </div>
+
+                <div className="space-y-3">
+                  {cashFlows.map(cf => (
+                    <div key={cf.id} className="flex justify-between items-center gap-2">
+                      <button onClick={() => handleRemoveCashFlow(cf.id, cf.label)} className="text-slate-300 hover:text-red-500 font-bold px-1">🗑️</button>
+                      <span className={`text-xs font-bold px-2 py-1 rounded-md ${cf.type === 'stock' ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                        {cf.type === 'stock' ? '주식' : '안전'}
+                      </span>
+                      <span className="text-xs font-bold text-slate-600 truncate flex-1">{cf.label}</span>
+                      <input type="text" value={cf.amount ? format(cf.amount) : ''} onChange={e => handleUpdateCashFlow(cf.id, e.target.value)} className="w-1/3 border border-slate-200 p-2.5 rounded-xl text-right font-black text-slate-700 text-sm" placeholder="0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <h3 className="font-black text-lg mb-6 text-slate-800 flex justify-between items-center">
+                  📈 일일 자산 변화 기록 <span className="text-xs text-slate-400 font-bold">총 {history.length}회 기록됨</span>
+                </h3>
+                
+                {historyDesc.length > 0 ? (
+                  <div>
+                    {historyAsc.length > 1 && (
+                      <div className="mb-6 h-28 w-full relative pt-2 border-b border-slate-100 pb-4">
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full overflow-visible">
+                          <polyline points={graphPoints} fill="none" stroke="#4f46e5" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+                          {historyAsc.map((h, i) => {
+                            const minNetWorth = Math.min(...historyAsc.map(x => x.netWorth));
+                            const maxNetWorth = Math.max(...historyAsc.map(x => x.netWorth));
+                            const range = maxNetWorth - minNetWorth || 1;
+                            const x = (i / (historyAsc.length - 1)) * 100;
+                            const y = 100 - (((h.netWorth - minNetWorth) / range) * 80 + 10);
+                            return <circle key={i} cx={x} cy={y} r="2" fill="#4f46e5" vectorEffect="non-scaling-stroke" />;
+                          })}
+                        </svg>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      {historyDesc.slice(0, showAllHistory ? historyDesc.length : 10).map((h) => (
+                        <div key={h.date} className="flex justify-between items-center border-b border-slate-50 pb-2">
+                          <span className="text-sm font-bold text-slate-500 tracking-tight">{h.date}</span>
+                          <div className="text-right">
+                            <div className="text-sm font-black text-slate-800">{format(h.netWorth)}원</div>
+                            <div className={`text-[11px] font-bold mt-0.5 ${h.diff > 0 ? 'text-red-500' : h.diff < 0 ? 'text-blue-500' : 'text-slate-400'}`}>
+                              {h.diff > 0 ? '▲' : h.diff < 0 ? '▼' : '-'} {format(Math.abs(h.diff))}원
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {historyDesc.length > 10 && (
+                      <button
+                        onClick={() => setShowAllHistory(!showAllHistory)}
+                        className="w-full mt-4 py-3 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-black text-slate-600 flex items-center justify-center gap-1 transition-all"
+                      >
+                        {showAllHistory ? '▲ 목록 접기' : `▼ 과거 기록 ${historyDesc.length - 10}개 더보기`}
+                      </button>
+                    )}
+                  </div>
+                ) : ( 
+                  <div className="p-10 text-center text-slate-400 font-bold border-2 border-dashed rounded-2xl">아직 기록이 없습니다.</div> 
+                )}
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <h3 className="font-black text-lg mb-6 text-slate-800 flex justify-between items-center">💸 월별 배당금 기록</h3>
+                <div className="flex gap-2 mb-6">
+                  <input type="month" value={divInputMonth} onChange={e => setDivInputMonth(e.target.value)} className="w-32 bg-slate-50 border border-slate-200 p-3 rounded-xl font-bold text-slate-700 text-sm outline-none" />
+                  <input type="text" value={divInputAmount ? format(divInputAmount) : ''} onChange={e => setDivInputAmount(e.target.value.replace(/[^0-9]/g, ''))} placeholder="금액 (원)" className="flex-1 bg-slate-50 border border-slate-200 p-3 rounded-xl text-right font-black text-slate-700 text-sm outline-none" />
+                  <button onClick={handleSaveDividend} className="bg-amber-500 text-white px-4 rounded-xl font-bold">저장</button>
+                </div>
+                {dividends.length > 0 ? (
+                  <div className="flex items-end h-32 gap-3 border-b border-slate-100 pb-2 overflow-x-auto no-scrollbar pt-4">
+                    {dividends.map((d, i) => {
+                      const maxVal = Math.max(...dividends.map(x => x.amount), 1);
+                      return (
+                        <div key={i} className="flex flex-col items-center justify-end w-12 min-w-[3rem]">
+                          <span className="text-[10px] font-black text-amber-500 mb-1">{formatSmall(d.amount)}</span>
+                          <div className="w-full bg-amber-400/90 rounded-t-lg shadow-sm" style={{ height: `${Math.max(5, (d.amount / maxVal) * 100)}%` }}></div>
+                          <div className="text-[10px] font-bold text-slate-500 mt-2">{d.month.slice(2)}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : ( <div className="p-8 text-center text-slate-400 font-bold border-2 border-dashed rounded-2xl">기록된 배당금이 없습니다.</div> )}
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border shadow-sm">
+                <div className="flex justify-between items-end mb-4">
+                  <h3 className="font-black text-lg text-slate-800">🚀 10년 자산 성장 시뮬레이션</h3>
+                </div>
+                
+                <div className="bg-slate-50 p-4 rounded-xl mb-5 border border-slate-100">
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-1">현재 순자산 (직접입력)</label>
+                      <input type="text" 
+                        placeholder={format(stats.netWorth)} 
+                        value={simConfig.customNetWorth !== undefined && simConfig.customNetWorth !== '' ? format(simConfig.customNetWorth) : ''} 
+                        onChange={e => setSimConfig({...simConfig, customNetWorth: e.target.value.replace(/[^0-9]/g, '')})} 
+                        className="w-full bg-white border border-slate-200 p-2 rounded-lg text-right font-black text-emerald-600 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-1">현재 월 배당금 (직접입력)</label>
+                      <input type="text" 
+                        placeholder={format((stats.stockVal * (simConfig.divYield / 100)) / 12)} 
+                        value={simConfig.customDiv !== undefined && simConfig.customDiv !== '' ? format(simConfig.customDiv) : ''} 
+                        onChange={e => setSimConfig({...simConfig, customDiv: e.target.value.replace(/[^0-9]/g, '')})} 
+                        className="w-full bg-white border border-slate-200 p-2 rounded-lg text-right font-black text-amber-500 text-sm" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-1">예상 연 주식성장률(%)</label>
+                      <input type="text" value={simConfig.stockGrowth} onChange={e => setSimConfig({...simConfig, stockGrowth: Number(e.target.value.replace(/[^0-9.]/g, ''))})} className="w-full bg-white border border-slate-200 p-2 rounded-lg text-right font-black text-blue-600 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-1">예상 연 배당률(%)</label>
+                      <input type="text" value={simConfig.divYield} onChange={e => setSimConfig({...simConfig, divYield: Number(e.target.value.replace(/[^0-9.]/g, ''))})} className="w-full bg-white border border-slate-200 p-2 rounded-lg text-right font-black text-amber-500 text-sm" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-slate-400 border-b border-slate-100"><th className="pb-3 px-1 text-left">연도</th><th className="pb-3 px-1 text-right">예상 순자산</th><th className="pb-3 px-1 text-right">월 배당</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50">
+                      {simData.map((d, i) => (
+                        <tr key={i} className={`font-bold ${i === 0 ? 'bg-indigo-50/50' : ''}`}>
+                          <td className="py-4 text-slate-500 px-1">{d.year}</td>
+                          <td className="py-4 text-emerald-600 text-right px-1">{format(d.netWorth)}</td>
+                          <td className="py-4 text-amber-500 text-right px-1">{format(d.div)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="text-[10px] text-slate-400 text-center mt-3">* 위 매월 투자/저축액이 복리로 반영된 결과입니다.</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
