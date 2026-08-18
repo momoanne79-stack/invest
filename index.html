@@ -18,8 +18,11 @@
     .content-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.task-card{min-height:240px;border-radius:23px;padding:24px;border:1px solid}.homework-card{background:var(--blue-soft);border-color:#d7e3ff}.word-card{background:var(--mint-soft);border-color:#ceede4}.card-title{display:flex;align-items:center;gap:13px;padding-bottom:17px;border-bottom:1px solid rgba(58,84,116,.14)}.card-title>span{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:white;font-weight:900}.homework-card .card-title>span{background:var(--blue)}.word-card .card-title>span{background:var(--mint)}.card-title small{font-size:9px;letter-spacing:.14em;font-weight:900;color:var(--muted)}.card-title h2{font-size:19px;margin:2px 0 0;letter-spacing:-.04em}.task-list{list-style:none;padding:7px 0 0;margin:0}.task-list li{position:relative;padding:11px 2px 11px 22px;line-height:1.55;font-size:15px;border-bottom:1px dashed rgba(58,84,116,.15);white-space:pre-wrap;word-break:keep-all}.task-list li:last-child{border-bottom:0}.task-list li:before{content:"";position:absolute;left:3px;top:19px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45}.empty{color:var(--muted);font-size:14px;text-align:center;margin:57px 0 0}.loading{min-height:240px;display:grid;place-items:center;align-content:center;gap:13px;border:1px solid var(--line);border-radius:23px;color:var(--muted)}.spinner{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}.loading p{margin:0;font-size:13px}.notice{margin:16px 0 0;text-align:center;color:var(--blue);font-size:13px;font-weight:800}.notice.error{color:var(--danger)}footer{max-width:1000px;margin:0 auto;padding:0 0 45px;display:flex;justify-content:center;align-items:center;gap:12px;color:var(--muted);font-size:12px}footer strong{color:var(--ink)}
     .backdrop{position:fixed;inset:0;z-index:50;background:rgba(13,23,43,.6);padding:22px;display:grid;place-items:center;backdrop-filter:blur(8px)}.modal{position:relative;width:min(960px,100%);max-height:calc(100vh - 44px);overflow:auto;background:#f8f9fb;border-radius:28px;box-shadow:0 30px 90px rgba(0,0,0,.3)}.close{position:absolute;z-index:2;right:18px;top:18px;width:36px;height:36px;border:0;background:#e9edf3;border-radius:50%;font-size:22px;cursor:pointer}.auth-wrap{width:min(440px,100%);margin:0 auto;text-align:center;padding:62px 42px 48px}.admin-icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 20px;border-radius:18px;background:var(--blue-soft);color:var(--blue);font-size:24px}.auth-wrap h2,.editor-head h2{margin:0;letter-spacing:-.05em;font-size:30px}.auth-copy{color:var(--muted);font-size:14px;line-height:1.65}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#e9edf3;border-radius:12px;padding:4px;margin:23px 0 20px}.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}.auth-tabs button.active{background:white;box-shadow:0 3px 10px rgba(35,50,75,.08)}.field{display:block;text-align:left;margin-top:13px}.field>span{display:block;font-size:12px;font-weight:800;margin-bottom:7px}.field input,.editor-date input{width:100%;border:1px solid var(--line);background:white;border-radius:13px;padding:14px 15px;outline:0}.field input:focus,.editor-date input:focus,.editor-card textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(34,91,216,.1)}.primary,.save-btn{width:100%;border:0;background:var(--blue);color:white;border-radius:13px;padding:14px;font-weight:800;cursor:pointer}.primary{margin-top:16px}.primary:disabled,.save-btn:disabled{opacity:.55;cursor:wait}.form-msg{min-height:18px;margin:10px 0 0;text-align:left;font-size:12px;color:var(--muted);line-height:1.5}.form-msg.error{color:var(--danger)}
     .editor{padding:44px 38px 38px}.editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-right:50px}.editor-head p:last-child{color:var(--muted);margin:8px 0 0;font-size:13px}.logout{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:800}.editor-tools{display:flex;justify-content:space-between;align-items:end;gap:13px;margin:25px 0 16px}.editor-date{width:210px}.editor-date label span{display:block;font-size:12px;font-weight:800;margin-bottom:7px}.save-all{border:0;background:var(--ink);color:white;border-radius:12px;padding:13px 17px;font-weight:800;cursor:pointer}.editor-list{display:grid;grid-template-columns:1fr 1fr;gap:13px}.editor-card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}.editor-card-head{display:flex;align-items:baseline;gap:8px;margin-bottom:15px}.editor-card-head strong{font-size:16px}.editor-card-head span{color:var(--blue);font-size:13px;font-weight:800}.editor-card label{display:block;margin-top:11px}.editor-card label>span{display:block;font-size:12px;font-weight:800;margin-bottom:7px}.editor-card label small{color:var(--muted);font-weight:500;margin-left:4px}.editor-card textarea{width:100%;min-height:88px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:11px 12px;outline:0;line-height:1.55;font-size:13px}.save-btn{margin-top:12px;padding:11px;font-size:13px}.editor-msg{position:sticky;bottom:0;margin:14px 0 0;padding:12px 14px;text-align:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:800;color:var(--blue);box-shadow:0 8px 20px rgba(23,36,61,.08)}.editor-msg.error{color:var(--danger)}
+    .class-chip em{display:block;margin-top:7px;color:var(--muted);font-size:11px;font-style:normal}.class-chip.active em{color:rgba(255,255,255,.72)}.no-classes{grid-column:1/-1;margin:0;padding:24px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:13px}
+    .class-manager{margin:25px 0 28px;padding:20px;border:1px solid #d7e3ff;border-radius:19px;background:var(--blue-soft)}.manager-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:15px}.manager-head h3{margin:0;font-size:18px;letter-spacing:-.04em}.manager-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.class-form{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .8fr auto;gap:8px;align-items:end}.class-form label>span{display:block;margin:0 0 6px;font-size:11px;font-weight:800}.class-form input{width:100%;min-width:0;border:1px solid var(--line);background:white;border-radius:11px;padding:11px 12px;outline:0}.class-form input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(34,91,216,.1)}.class-form-actions{display:flex;gap:6px}.class-submit,.class-cancel{border:0;border-radius:11px;padding:11px 14px;font-weight:800;white-space:nowrap;cursor:pointer}.class-submit{background:var(--blue);color:white}.class-cancel{background:white;border:1px solid var(--line)}.manager-msg{min-height:17px;margin:9px 0 0;color:var(--blue);font-size:12px;font-weight:800}.manager-msg.error{color:var(--danger)}.managed-classes{display:grid;gap:7px;margin-top:14px}.managed-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(150px,1.2fr) auto;gap:10px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:10px 11px}.managed-row.inactive{opacity:.62}.managed-row strong,.managed-row span{display:block}.managed-row strong{font-size:13px}.managed-row span{margin-top:3px;color:var(--muted);font-size:11px}.managed-actions{display:flex;gap:6px}.managed-actions button{border:1px solid var(--line);background:white;border-radius:9px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}.managed-actions .toggle{color:var(--danger)}.subheading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.subheading h3{margin:0;font-size:18px;letter-spacing:-.04em}.subheading span{color:var(--muted);font-size:12px}.class-manager+.subheading+.editor-tools{margin-top:0}.editor-card-head{align-items:flex-start;justify-content:space-between}.editor-card-head strong,.editor-card-head span,.editor-card-head small{display:block}.editor-card-head small{margin-top:3px;color:var(--muted);font-size:11px;text-align:right}
     @keyframes spin{to{transform:rotate(360deg)}}
     @media(max-width:720px){.app{padding:0 13px}header{min-height:74px}.brand-mark{width:37px;height:37px;border-radius:12px 12px 16px 12px}.brand strong{font-size:15px}.brand small{font-size:10px}.teacher-btn{padding:8px 12px;font-size:11px}.hero{margin:48px auto 30px}.hero h1{font-size:39px}.hero-copy{font-size:14px;margin-top:18px}.panel{padding:18px 14px;border-radius:24px;margin-bottom:46px}.date-row{gap:7px;padding-bottom:20px;flex-wrap:wrap}.date-picker{min-width:148px}.date-picker strong{font-size:16px}.date-arrow{width:37px;height:37px}.class-grid{grid-template-columns:1fr 1fr;gap:8px}.class-chip{padding:12px;border-radius:14px}.class-chip strong{font-size:14px}.content-grid{grid-template-columns:1fr}.task-card{min-height:210px;padding:19px}.backdrop{padding:8px}.modal{max-height:calc(100vh - 16px);border-radius:20px}.auth-wrap{padding:58px 24px 38px}.editor{padding:45px 14px 20px}.editor-head{padding-right:38px}.editor-head h2{font-size:25px}.editor-tools{align-items:stretch;flex-direction:column}.editor-date{width:100%}.save-all{width:100%}.editor-list{grid-template-columns:1fr}footer{flex-direction:column;gap:4px}}
+    @media(max-width:720px){.class-manager{padding:15px}.manager-head{align-items:start;flex-direction:column}.class-form{grid-template-columns:1fr 1fr}.class-form label:nth-of-type(-n+2),.class-form-actions{grid-column:1/-1}.class-form-actions button{flex:1}.managed-row{grid-template-columns:1fr auto}.managed-row>div:nth-child(2){grid-column:1/2}.managed-actions{grid-column:2;grid-row:1/3;flex-direction:column}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -72,7 +75,21 @@
         </form>
       </div>
       <div class="editor hidden" id="editor">
-        <div class="editor-head"><div><p class="eyebrow">TEACHER MODE</p><h2>숙제 입력</h2><p id="editorIdentity"></p></div><button type="button" class="logout" id="logoutBtn">로그아웃</button></div>
+        <div class="editor-head"><div><p class="eyebrow">TEACHER MODE</p><h2>숙제 및 반 관리</h2><p id="editorIdentity"></p></div><button type="button" class="logout" id="logoutBtn">로그아웃</button></div>
+        <section class="class-manager" aria-labelledby="classManagerTitle">
+          <div class="manager-head"><div><h3 id="classManagerTitle">반 설정</h3><p>반 이름, 담당 선생님, 수업 시간을 추가하거나 수정할 수 있어요.</p></div></div>
+          <form class="class-form" id="classForm">
+            <input type="hidden" id="editingClassId">
+            <label><span>반 이름</span><input id="classNameInput" required maxlength="40" placeholder="예) 중등 A반"></label>
+            <label><span>담당 선생님</span><input id="teacherNameInput" maxlength="40" placeholder="예) 김수리 선생님"></label>
+            <label><span>시작 시간</span><input id="startTimeInput" type="time" required></label>
+            <label><span>종료 시간</span><input id="endTimeInput" type="time" required></label>
+            <div class="class-form-actions"><button class="class-submit" id="classSubmit" type="submit">반 추가</button><button class="class-cancel hidden" id="classCancel" type="button">취소</button></div>
+          </form>
+          <p class="manager-msg" id="classMessage" role="status"></p>
+          <div class="managed-classes" id="managedClasses"></div>
+        </section>
+        <div class="subheading"><h3>숙제·암기 단어</h3><span>현재 표시 중인 반만 나옵니다.</span></div>
         <div class="editor-tools"><div class="editor-date"><label><span>입력 날짜</span><input type="date" id="editorDate"></label></div><button type="button" class="save-all" id="saveAll">전체 반 저장</button></div>
         <div class="editor-list" id="editorList"></div>
         <p class="editor-msg hidden" id="editorMessage" role="status"></p>
@@ -89,15 +106,11 @@
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
-      const classes = [
-        {id:'c1',number:1,time:'3:20–4:10'}, {id:'c2',number:2,time:'4:10–5:00'},
-        {id:'c3',number:3,time:'5:00–5:50'}, {id:'c4',number:4,time:'6:20–7:10'},
-        {id:'c5',number:5,time:'7:10–8:00'}, {id:'c6',number:6,time:'8:00–8:50'}
-      ];
+      let classes = [];
+      let allClasses = [];
       const emptyEntries = () => Object.fromEntries(classes.map(c => [c.id,{class_id:c.id,homework:'',vocabulary:''}]));
       let selectedDate = seoulDate();
-      let selectedClass = localStorage.getItem('surinamu_selected_class') || 'c1';
-      if (!classes.some(c => c.id === selectedClass)) selectedClass = 'c1';
+      let selectedClass = localStorage.getItem('surinamu_selected_class') || null;
       let entries = emptyEntries();
       let authMode = 'login';
       let currentUser = null;
@@ -107,38 +120,63 @@
       function seoulDate(date = new Date()) { return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date); }
       function moveDate(value, amount) { const [y,m,d] = value.split('-').map(Number); return new Date(Date.UTC(y,m-1,d+amount)).toISOString().slice(0,10); }
       function formatDate(value) { const [y,m,d] = value.split('-').map(Number); return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(Date.UTC(y,m-1,d,12))); }
+      function inputTime(value) { return (value || '').slice(0,5); }
+      function displayTime(value) { const parts=inputTime(value).split(':').map(Number); if(parts.length<2||parts.some(Number.isNaN))return ''; const hour=parts[0]>12?parts[0]-12:parts[0]||12; return hour+':'+String(parts[1]).padStart(2,'0'); }
+      function classTime(item) { return displayTime(item.start_time)+'–'+displayTime(item.end_time); }
       function splitLines(value) { return (value || '').split('\n').map(v => v.trim()).filter(Boolean); }
       function setMessage(el, text, error = false) { el.textContent = text; el.classList.toggle('hidden', !text); el.classList.toggle('error', error); }
       function renderList(listEl, emptyEl, text) { listEl.replaceChildren(); const values = splitLines(text); emptyEl.classList.toggle('hidden', values.length > 0); for (const value of values) { const li = document.createElement('li'); li.textContent = value; listEl.appendChild(li); } }
 
       function renderClasses() {
         $('classGrid').replaceChildren();
+        if (!classes.length) {
+          const empty=document.createElement('p'); empty.className='no-classes'; empty.textContent='아직 등록된 반이 없습니다.'; $('classGrid').appendChild(empty); return;
+        }
         for (const item of classes) {
           const button = document.createElement('button'); button.type='button'; button.className='class-chip'+(item.id===selectedClass?' active':''); button.setAttribute('role','listitem');
-          const label = document.createElement('span'); label.textContent=item.number+'반'; const time = document.createElement('strong'); time.textContent=item.time; button.append(label,time);
+          const label = document.createElement('span'); label.textContent=item.class_name; const time = document.createElement('strong'); time.textContent=classTime(item); const teacher=document.createElement('em'); teacher.textContent=item.teacher_name?'담당 '+item.teacher_name:'담당 선생님 미정'; button.append(label,time,teacher);
           button.addEventListener('click',()=>{ selectedClass=item.id; localStorage.setItem('surinamu_selected_class',item.id); renderClasses(); renderStudent(); }); $('classGrid').appendChild(button);
         }
       }
       function renderDate() {
-        const today = seoulDate(); $('dateInput').value=selectedDate; $('editorDate').value=selectedDate; $('dateLabel').textContent=formatDate(selectedDate); $('resultDate').textContent=formatDate(selectedDate); $('dateCaption').textContent=selectedDate===today?'오늘':'선택한 날짜'; $('todayBtn').classList.toggle('hidden',selectedDate===today);
+        const today = seoulDate(); $('dateInput').value=selectedDate; $('editorDate').value=selectedDate; $('dateLabel').textContent=formatDate(selectedDate); $('dateCaption').textContent=selectedDate===today?'오늘':'선택한 날짜'; $('todayBtn').classList.toggle('hidden',selectedDate===today);
       }
       function renderStudent() {
-        const info=classes.find(c=>c.id===selectedClass); const entry=entries[selectedClass]||{homework:'',vocabulary:''}; $('resultTitle').textContent=info.time+'반 학습 내용'; renderList($('homeworkList'),$('homeworkEmpty'),entry.homework); renderList($('vocabularyList'),$('vocabularyEmpty'),entry.vocabulary);
+        const info=classes.find(c=>c.id===selectedClass); const entry=entries[selectedClass]||{homework:'',vocabulary:''};
+        $('resultTitle').textContent=info?info.class_name+' 학습 내용':'등록된 반이 없습니다';
+        $('resultDate').textContent=info?formatDate(selectedDate)+' · '+(info.teacher_name?'담당 '+info.teacher_name:'담당 선생님 미정'):formatDate(selectedDate);
+        renderList($('homeworkList'),$('homeworkEmpty'),entry.homework); renderList($('vocabularyList'),$('vocabularyEmpty'),entry.vocabulary);
       }
       function renderEditor() {
         $('editorList').replaceChildren();
+        if (!classes.length) {
+          const empty=document.createElement('p'); empty.className='no-classes'; empty.textContent='위에서 반을 먼저 추가해 주세요.'; $('editorList').appendChild(empty); return;
+        }
         for (const item of classes) {
           const card=document.createElement('section'); card.className='editor-card'; card.dataset.classId=item.id;
-          const head=document.createElement('div'); head.className='editor-card-head'; const title=document.createElement('strong'); title.textContent=item.number+'반'; const time=document.createElement('span'); time.textContent=item.time; head.append(title,time);
+          const head=document.createElement('div'); head.className='editor-card-head'; const left=document.createElement('div'); const title=document.createElement('strong'); title.textContent=item.class_name; const teacher=document.createElement('small'); teacher.textContent=item.teacher_name?'담당 '+item.teacher_name:'담당 선생님 미정'; left.append(title,teacher); const time=document.createElement('span'); time.textContent=classTime(item); head.append(left,time);
           const hLabel=document.createElement('label'); hLabel.innerHTML='<span>숙제 <small>한 줄에 한 항목씩 입력</small></span>'; const h=document.createElement('textarea'); h.className='homework-input'; h.placeholder='예) 교재 24~26쪽\n오답 노트 정리'; h.value=(entries[item.id]||{}).homework||''; hLabel.appendChild(h);
           const vLabel=document.createElement('label'); vLabel.innerHTML='<span>암기할 단어 <small>한 줄에 한 항목씩 입력</small></span>'; const v=document.createElement('textarea'); v.className='vocabulary-input'; v.placeholder='예) Lesson 3 단어 1~20번\n뜻과 철자 암기'; v.value=(entries[item.id]||{}).vocabulary||''; vLabel.appendChild(v);
-          const save=document.createElement('button'); save.type='button'; save.className='save-btn'; save.textContent=item.time+'반 저장'; save.addEventListener('click',()=>saveClass(item.id,save)); card.append(head,hLabel,vLabel,save); $('editorList').appendChild(card);
+          const save=document.createElement('button'); save.type='button'; save.className='save-btn'; save.textContent=item.class_name+' 저장'; save.addEventListener('click',()=>saveClass(item.id,save)); card.append(head,hLabel,vLabel,save); $('editorList').appendChild(card);
         }
+      }
+      async function loadClasses() {
+        const {data,error}=await sb.from('academy_classes').select('id,class_name,teacher_name,start_time,end_time,sort_order,is_active,updated_at').order('sort_order').order('start_time').order('id');
+        if (error) {
+          setMessage($('notice'),'반 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.',true); return false;
+        }
+        allClasses=data||[];
+        classes=allClasses.filter(item=>item.is_active);
+        if (!classes.some(item=>item.id===selectedClass)) selectedClass=classes[0]?.id||null;
+        if (selectedClass) localStorage.setItem('surinamu_selected_class',selectedClass); else localStorage.removeItem('surinamu_selected_class');
+        entries=emptyEntries(); renderClasses(); renderStudent(); renderClassManager();
+        if (!$('editor').classList.contains('hidden')) renderEditor();
+        return true;
       }
       async function loadEntries(showLoader = true) {
         if (showLoader) { $('loading').classList.remove('hidden'); $('contentGrid').classList.add('hidden'); }
         setMessage($('notice'),'');
-        const {data,error}=await sb.from('homework_entries').select('class_id,homework,vocabulary,updated_at').eq('homework_date',selectedDate);
+        const {data,error}=await sb.from('homework_entries_dynamic').select('class_id,homework,vocabulary,updated_at').eq('homework_date',selectedDate);
         if (error) { setMessage($('notice'),'숙제를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.',true); entries=emptyEntries(); }
         else { entries=emptyEntries(); for (const row of data||[]) entries[row.class_id]=row; }
         $('loading').classList.add('hidden'); $('contentGrid').classList.remove('hidden'); renderStudent(); if (!$('editor').classList.contains('hidden')) renderEditor();
@@ -149,18 +187,55 @@
         const card=document.querySelector(`.editor-card[data-class-id="${classId}"]`); const homework=card.querySelector('.homework-input').value.trim(); const vocabulary=card.querySelector('.vocabulary-input').value.trim();
         button.disabled=true; button.textContent='저장 중…'; setMessage($('editorMessage'),'');
         const payload={homework_date:selectedDate,class_id:classId,homework,vocabulary,updated_at:new Date().toISOString(),updated_by:currentUser.id};
-        const {error}=await sb.from('homework_entries').upsert(payload,{onConflict:'homework_date,class_id'});
-        button.disabled=false; button.textContent=classes.find(c=>c.id===classId).time+'반 저장';
+        const {error}=await sb.from('homework_entries_dynamic').upsert(payload,{onConflict:'homework_date,class_id'});
+        button.disabled=false; button.textContent=classes.find(c=>c.id===classId).class_name+' 저장';
         if (error) { const denied=error.code==='42501'||/policy|permission/i.test(error.message); return setMessage($('editorMessage'),denied?'이 계정에는 수정 권한이 없습니다. 선생님 계정을 확인해 주세요.':'저장하지 못했습니다. 다시 시도해 주세요.',true); }
-        entries[classId]={...payload}; renderStudent(); setMessage($('editorMessage'),classes.find(c=>c.id===classId).time+'반을 저장했습니다.');
+        entries[classId]={...payload}; renderStudent(); setMessage($('editorMessage'),classes.find(c=>c.id===classId).class_name+'을 저장했습니다.');
       }
       async function saveAll() {
         if (!currentUser) return setMessage($('editorMessage'),'로그인이 필요합니다.',true);
+        if (!classes.length) return setMessage($('editorMessage'),'저장할 반이 없습니다. 반을 먼저 추가해 주세요.',true);
         const button=$('saveAll'); button.disabled=true; button.textContent='전체 저장 중…'; setMessage($('editorMessage'),'');
         const payload=classes.map(item=>{ const card=document.querySelector(`.editor-card[data-class-id="${item.id}"]`); return {homework_date:selectedDate,class_id:item.id,homework:card.querySelector('.homework-input').value.trim(),vocabulary:card.querySelector('.vocabulary-input').value.trim(),updated_at:new Date().toISOString(),updated_by:currentUser.id}; });
-        const {error}=await sb.from('homework_entries').upsert(payload,{onConflict:'homework_date,class_id'}); button.disabled=false; button.textContent='전체 반 저장';
+        const {error}=await sb.from('homework_entries_dynamic').upsert(payload,{onConflict:'homework_date,class_id'}); button.disabled=false; button.textContent='전체 반 저장';
         if (error) { const denied=error.code==='42501'||/policy|permission/i.test(error.message); return setMessage($('editorMessage'),denied?'이 계정에는 수정 권한이 없습니다. 선생님 계정을 확인해 주세요.':'저장하지 못했습니다. 다시 시도해 주세요.',true); }
-        for (const row of payload) entries[row.class_id]=row; renderStudent(); setMessage($('editorMessage'),'6개 반의 내용을 모두 저장했습니다.');
+        for (const row of payload) entries[row.class_id]=row; renderStudent(); setMessage($('editorMessage'),classes.length+'개 반의 내용을 모두 저장했습니다.');
+      }
+      function resetClassForm(clearMessage = true) {
+        $('classForm').reset(); $('editingClassId').value=''; $('classSubmit').textContent='반 추가'; $('classCancel').classList.add('hidden'); if (clearMessage) setMessage($('classMessage'),'');
+      }
+      function beginEditClass(classId) {
+        const item=allClasses.find(row=>row.id===classId); if (!item) return;
+        $('editingClassId').value=item.id; $('classNameInput').value=item.class_name; $('teacherNameInput').value=item.teacher_name||''; $('startTimeInput').value=inputTime(item.start_time); $('endTimeInput').value=inputTime(item.end_time); $('classSubmit').textContent='수정 저장'; $('classCancel').classList.remove('hidden'); setMessage($('classMessage'),item.class_name+' 수정 중'); $('classNameInput').focus();
+      }
+      function renderClassManager() {
+        const list=$('managedClasses'); list.replaceChildren(); if (!currentUser) return;
+        for (const item of allClasses) {
+          const row=document.createElement('div'); row.className='managed-row'+(item.is_active?'':' inactive');
+          const titleWrap=document.createElement('div'); const title=document.createElement('strong'); title.textContent=item.class_name+(item.is_active?'':' · 숨김'); const teacher=document.createElement('span'); teacher.textContent=item.teacher_name?'담당 '+item.teacher_name:'담당 선생님 미정'; titleWrap.append(title,teacher);
+          const timeWrap=document.createElement('div'); const time=document.createElement('strong'); time.textContent=classTime(item); const state=document.createElement('span'); state.textContent=item.is_active?'학생 화면에 표시 중':'학생 화면에서 숨김'; timeWrap.append(time,state);
+          const actions=document.createElement('div'); actions.className='managed-actions'; const edit=document.createElement('button'); edit.type='button'; edit.textContent='수정'; edit.addEventListener('click',()=>beginEditClass(item.id)); const toggle=document.createElement('button'); toggle.type='button'; toggle.className='toggle'; toggle.textContent=item.is_active?'숨기기':'다시 표시'; toggle.addEventListener('click',()=>toggleClass(item,toggle)); actions.append(edit,toggle); row.append(titleWrap,timeWrap,actions); list.appendChild(row);
+        }
+      }
+      async function submitClassForm(event) {
+        event.preventDefault(); if (!currentUser) return setMessage($('classMessage'),'로그인이 필요합니다.',true);
+        const editingId=$('editingClassId').value; const className=$('classNameInput').value.trim(); const teacherName=$('teacherNameInput').value.trim(); const startTime=$('startTimeInput').value; const endTime=$('endTimeInput').value;
+        if (!className||!startTime||!endTime) return setMessage($('classMessage'),'반 이름과 시작·종료 시간을 입력해 주세요.',true);
+        if (startTime>=endTime) return setMessage($('classMessage'),'종료 시간은 시작 시간보다 늦어야 합니다.',true);
+        const button=$('classSubmit'); button.disabled=true; button.textContent='저장 중…'; setMessage($('classMessage'),'');
+        const payload={class_name:className,teacher_name:teacherName,start_time:startTime,end_time:endTime,updated_at:new Date().toISOString(),updated_by:currentUser.id};
+        let result;
+        if (editingId) result=await sb.from('academy_classes').update(payload).eq('id',editingId);
+        else result=await sb.from('academy_classes').insert({...payload,sort_order:(Math.max(0,...allClasses.map(item=>Number(item.sort_order)||0))+1),is_active:true});
+        button.disabled=false; button.textContent=editingId?'수정 저장':'반 추가';
+        if (result.error) { const denied=result.error.code==='42501'||/policy|permission/i.test(result.error.message); return setMessage($('classMessage'),denied?'이 계정에는 반 수정 권한이 없습니다.':'반 정보를 저장하지 못했습니다. 다시 시도해 주세요.',true); }
+        resetClassForm(false); await loadClasses(); await loadEntries(false); setMessage($('classMessage'),editingId?className+' 정보를 수정했습니다.':className+'을 추가했습니다.');
+      }
+      async function toggleClass(item,button) {
+        if (!currentUser) return setMessage($('classMessage'),'로그인이 필요합니다.',true);
+        button.disabled=true; const next=!item.is_active; const {error}=await sb.from('academy_classes').update({is_active:next,updated_at:new Date().toISOString(),updated_by:currentUser.id}).eq('id',item.id); button.disabled=false;
+        if (error) return setMessage($('classMessage'),'반 표시 상태를 바꾸지 못했습니다.',true);
+        await loadClasses(); await loadEntries(false); setMessage($('classMessage'),item.class_name+(next?'을 학생 화면에 다시 표시합니다.':'을 학생 화면에서 숨겼습니다.'));
       }
       function showAuthMode(mode) { authMode=mode; $('loginTab').classList.toggle('active',mode==='login'); $('signupTab').classList.toggle('active',mode==='signup'); $('authSubmit').textContent=mode==='login'?'로그인':'계정 만들기'; $('passwordInput').autocomplete=mode==='login'?'current-password':'new-password'; setMessage($('authMessage'),mode==='signup'?'연결된 선생님 이메일로 가입하고 인증 메일을 확인해 주세요.':''); }
       async function submitAuth(event) {
@@ -174,21 +249,25 @@
           if (error) return setMessage($('authMessage'),'이메일 또는 비밀번호가 맞지 않습니다.',true);
         }
       }
-      function updateAuthUI(session) {
+      async function updateAuthUI(session) {
         currentUser=session?.user||null; const loggedIn=Boolean(currentUser); $('authWrap').classList.toggle('hidden',loggedIn); $('editor').classList.toggle('hidden',!loggedIn);
-        if (loggedIn) { $('editorIdentity').textContent=(currentUser.email||'선생님 계정')+' · '+formatDate(selectedDate); renderEditor(); }
+        if (loggedIn) $('editorIdentity').textContent=(currentUser.email||'선생님 계정')+' · '+formatDate(selectedDate);
+        await loadClasses(); await loadEntries(false); if (loggedIn) { renderClassManager(); renderEditor(); }
       }
-      function openAdmin() { $('adminBackdrop').classList.remove('hidden'); document.body.style.overflow='hidden'; if (currentUser) renderEditor(); else setTimeout(()=>$('emailInput').focus(),50); }
+      function openAdmin() { $('adminBackdrop').classList.remove('hidden'); document.body.style.overflow='hidden'; if (currentUser) { renderClassManager(); renderEditor(); } else setTimeout(()=>$('emailInput').focus(),50); }
       function closeAdmin() { $('adminBackdrop').classList.add('hidden'); document.body.style.overflow=''; }
       function subscribeRealtime() {
-        channel=sb.channel('surinamu-homework-live').on('postgres_changes',{event:'*',schema:'public',table:'homework_entries'},payload=>{ if (payload.new?.homework_date===selectedDate||payload.old?.homework_date===selectedDate) loadEntries(false); }).subscribe(status=>{ const on=status==='SUBSCRIBED'; $('liveDot').classList.toggle('on',on); $('liveText').textContent=on?'실시간 연결됨':'온라인 연결 중'; });
+        channel=sb.channel('surinamu-homework-live')
+          .on('postgres_changes',{event:'*',schema:'public',table:'homework_entries_dynamic'},payload=>{ if (payload.new?.homework_date===selectedDate||payload.old?.homework_date===selectedDate) loadEntries(false); })
+          .on('postgres_changes',{event:'*',schema:'public',table:'academy_classes'},async()=>{ await loadClasses(); await loadEntries(false); })
+          .subscribe(status=>{ const on=status==='SUBSCRIBED'; $('liveDot').classList.toggle('on',on); $('liveText').textContent=on?'실시간 연결됨':'온라인 연결 중'; });
       }
 
       $('prevDate').addEventListener('click',()=>changeDate(moveDate(selectedDate,-1))); $('nextDate').addEventListener('click',()=>changeDate(moveDate(selectedDate,1))); $('todayBtn').addEventListener('click',()=>changeDate(seoulDate())); $('dateInput').addEventListener('change',e=>changeDate(e.target.value)); $('editorDate').addEventListener('change',e=>changeDate(e.target.value));
       $('openAdmin').addEventListener('click',openAdmin); $('closeAdmin').addEventListener('click',closeAdmin); $('adminBackdrop').addEventListener('mousedown',e=>{if(e.target===$('adminBackdrop'))closeAdmin()}); document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adminBackdrop').classList.contains('hidden'))closeAdmin()});
-      $('loginTab').addEventListener('click',()=>showAuthMode('login')); $('signupTab').addEventListener('click',()=>showAuthMode('signup')); $('authForm').addEventListener('submit',submitAuth); $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut(); closeAdmin()}); $('saveAll').addEventListener('click',saveAll);
+      $('loginTab').addEventListener('click',()=>showAuthMode('login')); $('signupTab').addEventListener('click',()=>showAuthMode('signup')); $('authForm').addEventListener('submit',submitAuth); $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut(); closeAdmin()}); $('saveAll').addEventListener('click',saveAll); $('classForm').addEventListener('submit',submitClassForm); $('classCancel').addEventListener('click',()=>resetClassForm());
       sb.auth.getSession().then(({data})=>updateAuthUI(data.session)); sb.auth.onAuthStateChange((_event,session)=>setTimeout(()=>updateAuthUI(session),0));
-      renderClasses(); renderDate(); renderStudent(); loadEntries(); subscribeRealtime();
+      renderDate(); renderClasses(); renderStudent(); subscribeRealtime();
       window.addEventListener('beforeunload',()=>{if(channel)sb.removeChannel(channel)});
     })();
   </script>
